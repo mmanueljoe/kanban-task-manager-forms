@@ -8,6 +8,7 @@ import { useStore } from './useStore';
 export function StoreHydration({ children }: { children: React.ReactNode }) {
   const { startLoading, stopLoading } = useUi();
   const dispatch = useStore((s) => s.dispatch);
+  const boards = useStore((s) => s.boards);
 
   useEffect(() => {
     startLoading('initBoards');
@@ -32,13 +33,10 @@ export function StoreHydration({ children }: { children: React.ReactNode }) {
   }, [dispatch, startLoading, stopLoading]);
 
   useEffect(() => {
-    const unsub = useStore.subscribe((state) => {
-      if (state.boards.length > 0) {
-        setBoards({ boards: state.boards });
-      }
-    });
-    return unsub;
-  }, []);
+    if (boards.length > 0) {
+      setBoards({ boards });
+    }
+  }, [boards]);
 
   return <>{children}</>;
 }

@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
+import { useTheme } from '@/hooks/useTheme';
 
 type ModalProps = {
   open: boolean;
@@ -15,6 +16,7 @@ export function Modal({
   'aria-label': ariaLabel = 'Dialog',
 }: ModalProps) {
   const dialogRef = useRef<HTMLDivElement>(null);
+  const { theme } = useTheme();
 
   useEffect(() => {
     if (!open) return;
@@ -46,6 +48,7 @@ export function Modal({
       aria-modal="true"
       aria-label={ariaLabel}
       onClick={onClose}
+      data-theme={theme}
     >
       <div
         ref={dialogRef}

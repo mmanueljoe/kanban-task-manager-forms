@@ -1,5 +1,6 @@
-import { useState } from 'react';
-import { Outlet, useNavigate } from 'react-router';
+import { useState, cloneElement } from 'react';
+import { useNavigate, useLocation, useOutlet } from 'react-router';
+import { AnimatePresence, motion } from 'framer-motion';
 import { Header } from '@components/layout/Header';
 import { Aside } from '@components/layout/Aside';
 import { AddTaskModal } from '@components/modals/AddTaskModal';
@@ -8,6 +9,51 @@ import { DeleteBoardModal } from '@components/modals/DeleteBoardModal';
 import { AddBoardModal } from '@components/modals/AddBoardModal';
 import { useCurrentBoard } from '@/hooks/useCurrentBoard';
 import iconShowSidebar from '@assets/icon-show-sidebar.svg';
+
+const pageVariants = {
+  initial: {
+    opacity: 0,
+    y: 10,
+  },
+  animate: {
+    opacity: 1,
+    y: 0,
+  },
+  exit: {
+    opacity: 0,
+    y: -10,
+  },
+};
+
+const pageTransition = {
+  type: 'tween' as const,
+  ease: 'easeInOut' as const,
+  duration: 0.2,
+};
+
+function AnimatedOutlet() {
+  const location = useLocation();
+  const outlet = useOutlet();
+
+  const locationKey = `${location.pathname}${location.search || ''}`;
+
+  return (
+    <AnimatePresence mode="wait">
+      {outlet && (
+        <motion.div
+          key={locationKey}
+          initial="initial"
+          animate="animate"
+          exit="exit"
+          variants={pageVariants}
+          transition={pageTransition}
+        >
+          {cloneElement(outlet, { key: locationKey })}
+        </motion.div>
+      )}
+    </AnimatePresence>
+  );
+}
 
 export function Layout() {
   const { board, boardIndex } = useCurrentBoard();
@@ -49,7 +95,7 @@ export function Layout() {
           canEditBoard={currentBoard != null}
         />
         <main className="app-layout-main">
-          <Outlet />
+          <AnimatedOutlet />
         </main>
       </div>
       <AddBoardModal

@@ -7,7 +7,7 @@ import { Admin } from '@pages/Admin';
 import { NotFound } from '@pages/NotFound';
 import { ProtectedRoute } from '@components/ProtectedRoute';
 
-export function RouteProvider() {
+function AnimatedRoutes() {
   return (
     <Routes>
       <Route path="/" element={<Layout />}>
@@ -33,4 +33,8 @@ export function RouteProvider() {
       <Route path="*" element={<NotFound />} />
     </Routes>
   );
+}
+
+export function RouteProvider() {
+  return <AnimatedRoutes />;
 }
